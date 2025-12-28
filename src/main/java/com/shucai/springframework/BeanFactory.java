@@ -1,22 +1,13 @@
 package com.shucai.springframework;
 
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import com.shucai.springframework.beans.BeansException;
 
 /**
  *
  * @author 蔬菜精灵
  *
  */
-public class BeanFactory {
+public interface BeanFactory {
     
-    private Map<String, BeanDefinition> beanDefinitionMap = new ConcurrentHashMap<>();
-    
-    public Object getBean(String beanName) {
-        return beanDefinitionMap.get(beanName).getBean();
-    }
-    
-    public void registerBeanDefinition(String beanName, BeanDefinition beanDefinition) {
-        beanDefinitionMap.put(beanName, beanDefinition);
-    }
+    Object getBean(String name) throws BeansException;
 }

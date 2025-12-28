@@ -1,7 +1,8 @@
 package com.shucai.springframework.test;
 
-import com.shucai.springframework.BeanDefinition;
-import com.shucai.springframework.BeanFactory;
+import com.shucai.springframework.beans.BeansException;
+import com.shucai.springframework.beans.factory.config.BeanDefinition;
+import com.shucai.springframework.beans.factory.support.DefaultListableBeanFactory;
 import com.shucai.springframework.test.bean.UserService;
 import org.junit.Test;
 
@@ -13,14 +14,17 @@ import org.junit.Test;
 public class ApiTest {
     
     @Test
-    public void test_BeanFactory() {
-        BeanFactory beanFactory = new BeanFactory();
+    public void test_BeanFactory() throws BeansException {
+        DefaultListableBeanFactory beanfactory = new DefaultListableBeanFactory();
         
-        BeanDefinition beanDefinition = new BeanDefinition(new UserService());
-        beanFactory.registerBeanDefinition("userService", beanDefinition);
+        BeanDefinition beanDefinition = new BeanDefinition(UserService.class);
+        beanfactory.registerBeanDefinition("userService", beanDefinition);
         
-        UserService userService = (UserService) beanFactory.getBean("userService");
+        UserService userService = (UserService) beanfactory.getBean("userService");
         userService.queryUserInfo();
+        
+        UserService userService_singleton = (UserService) beanfactory.getBean("userService");
+        userService_singleton.queryUserInfo();
         
     }
 }
