@@ -27,4 +27,16 @@ public class ApiTest {
         userService_singleton.queryUserInfo();
         
     }
+    
+    @Test
+    public void test_BeanFactory_3_cglib() throws BeansException {
+        DefaultListableBeanFactory beanfactory = new DefaultListableBeanFactory();
+        
+        BeanDefinition beanDefinition = new BeanDefinition(UserService.class);
+        beanfactory.registerBeanDefinition("userService", beanDefinition);
+        
+        UserService userService_singleton = (UserService) beanfactory.getBean("userService", "蔬菜精灵");
+        userService_singleton.queryUserInfo();
+        
+    }
 }
