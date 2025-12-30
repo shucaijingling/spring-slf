@@ -6,20 +6,24 @@ package com.shucai.springframework.test.bean;
  *
  */
 public class UserService {
-    private String name;
-    
-    public UserService(String name) {
-        this.name = name;
-    }
+    private String uId;
+    private UserDao userDao;
     
     public void queryUserInfo() {
-        System.out.println("查询用户信息: " + name);
+        System.out.println("查询用户信息: " + userDao.queryUserName(uId));
+    }
+    public String getuId() {
+        return uId;
+    }
+    public void setuId(String uId) {
+        this.uId = uId;
     }
     
-    @Override
-    public String toString() {
-        StringBuilder sb = new StringBuilder();
-        sb.append("").append(name);
-        return sb.toString();
+    public UserDao getUserDao() {
+        return userDao;
+    }
+    
+    public void setUserDao(UserDao userDao) {
+        this.userDao = userDao;
     }
 }

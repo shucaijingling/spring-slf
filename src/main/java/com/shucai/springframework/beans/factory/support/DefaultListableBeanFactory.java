@@ -11,7 +11,7 @@ import java.util.Map;
  * @author 蔬菜精灵
  *
  */
-public class DefaultListableBeanFactory  extends AbstractAutowireCapableBeanFactory implements BeanDefinitionRegistry{
+public class DefaultListableBeanFactory extends AbstractAutowireCapableBeanFactory implements BeanDefinitionRegistry {
     
     private Map<String, BeanDefinition> beanDefinitionMap = new HashMap<>();
     

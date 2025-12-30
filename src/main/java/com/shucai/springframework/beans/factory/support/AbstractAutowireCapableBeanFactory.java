@@ -1,7 +1,11 @@
 package com.shucai.springframework.beans.factory.support;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.shucai.springframework.beans.BeansException;
+import com.shucai.springframework.beans.PropertyValue;
+import com.shucai.springframework.beans.PropertyValues;
 import com.shucai.springframework.beans.factory.config.BeanDefinition;
+import com.shucai.springframework.beans.factory.config.BeanReference;
 
 import java.lang.reflect.Constructor;
 
@@ -20,11 +24,34 @@ public abstract class AbstractAutowireCapableBeanFactory extends AbstractBeanFac
         try {
             // fix , if it has constructor
             bean = createBeanInstance(beanDefinition, name, args);
+            
+            // bean fill property
+            applyPropertyValues(name, bean, beanDefinition);
+            
         } catch (Exception e) {
             throw new BeansException("Instantiation of bean failed", e);
         }
         addSingleton(name, bean);
         return bean;
+    }
+    
+    protected void applyPropertyValues(String beanName, Object bean, BeanDefinition beanDefinition) throws BeansException {
+        try {
+            PropertyValues propertyValues = beanDefinition.getPropertyValues();
+            for (PropertyValue propertyValue : propertyValues.getPropertyValues()) {
+                
+                String name = propertyValue.getName();
+                Object value = propertyValue.getValue();
+                if (value instanceof BeanReference) {
+                    BeanReference beanReference = (BeanReference) value;
+                    value = getBean(beanReference.getBeanName());
+                }
+                // fill field
+                BeanUtil.setFieldValue(bean, name, value);
+            }
+        }catch (Exception e) {
+            throw new BeansException("Error setting property values：" + beanName);
+        }
     }
     
     protected Object createBeanInstance(BeanDefinition beanDefinition, String beanName, Object[] args) throws BeansException {
