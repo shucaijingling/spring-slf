@@ -1,6 +1,6 @@
 package com.shucai.springframework.beans.factory.support;
 
-import com.shucai.springframework.BeanFactory;
+import com.shucai.springframework.beans.factory.BeanFactory;
 import com.shucai.springframework.beans.BeansException;
 import com.shucai.springframework.beans.factory.config.BeanDefinition;
 
@@ -19,6 +19,11 @@ public abstract class AbstractBeanFactory extends DefaultSingletonBeanRegistry i
     @Override
     public Object getBean(String name, Object... args) throws BeansException {
         return doGetBean(name, args);
+    }
+    
+    @Override
+    public <T> T getBean(String name, Class<T> requiredType) throws BeansException {
+        return (T) getBean(name);
     }
     
     private <T> T doGetBean(String name, Object[] args) throws BeansException {
