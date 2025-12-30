@@ -1,15 +1,21 @@
 package com.shucai.springframework.beans.factory.support;
 
-import com.shucai.springframework.beans.factory.BeanFactory;
 import com.shucai.springframework.beans.BeansException;
 import com.shucai.springframework.beans.factory.config.BeanDefinition;
+import com.shucai.springframework.beans.factory.config.BeanPostProcessor;
+import com.shucai.springframework.beans.factory.config.ConfigurableBeanFactory;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  *
  * @author 蔬菜精灵
  *
  */
-public abstract class AbstractBeanFactory extends DefaultSingletonBeanRegistry implements BeanFactory {
+public abstract class AbstractBeanFactory extends DefaultSingletonBeanRegistry implements ConfigurableBeanFactory {
+    
+    private final List<BeanPostProcessor> beanPostProcessors = new ArrayList<>();
     
     @Override
     public Object getBean(String name) throws BeansException {
@@ -38,4 +44,14 @@ public abstract class AbstractBeanFactory extends DefaultSingletonBeanRegistry i
     protected abstract Object createBean(String name, BeanDefinition beanDefinition, Object[] args) throws BeansException;
     
     protected abstract BeanDefinition getBeanDefinition(String name) throws BeansException;
+    
+    @Override
+    public void addBeanPostProcessor(BeanPostProcessor beanPostProcessor) {
+        this.beanPostProcessors.remove(beanPostProcessor);
+        this.beanPostProcessors.add(beanPostProcessor);
+    }
+    
+    public List<BeanPostProcessor> getBeanPostProcessors() {
+        return beanPostProcessors;
+    }
 }

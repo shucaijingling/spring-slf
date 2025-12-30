@@ -12,4 +12,5 @@ public interface ConfigurableBeanFactory extends HierarchicalBeanFactory, Single
     String SCOPE_SINGLETON = "singleton";
     String SCOPE_PROTOTYPE = "protype";
     
+    void addBeanPostProcessor(BeanPostProcessor beanPostProcessor);
 }

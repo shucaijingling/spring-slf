@@ -26,12 +26,17 @@ public class DefaultListableBeanFactory extends AbstractAutowireCapableBeanFacto
     }
     
     @Override
+    public void preInstantiationSingletons() throws BeansException {
+        beanDefinitionMap.keySet().forEach(this::getBean);
+    }
+    
+    @Override
     public boolean containsBeanDefinition(String beanName) {
         return beanDefinitionMap.containsKey(beanName);
     }
     
     @Override
-    public <T> Map<String, T> getBeanOfType(Class<T> type) throws BeansException{
+    public <T> Map<String, T> getBeanOfType(Class<T> type) throws BeansException {
         Map<String, T> result = new HashMap<>();
         beanDefinitionMap.forEach((beanName, beanDefinition) -> {
             Class beanClass = beanDefinition.getBeanClass();
@@ -51,5 +56,4 @@ public class DefaultListableBeanFactory extends AbstractAutowireCapableBeanFacto
     public void registerBeanDefinition(String beanName, BeanDefinition beanDefinition) {
         beanDefinitionMap.put(beanName, beanDefinition);
     }
-    
 }

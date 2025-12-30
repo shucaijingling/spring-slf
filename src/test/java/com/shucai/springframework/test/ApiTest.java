@@ -1,22 +1,12 @@
 package com.shucai.springframework.test;
 
-import cn.hutool.core.io.IoUtil;
-import com.shucai.springframework.beans.BeansException;
-import com.shucai.springframework.beans.PropertyValue;
-import com.shucai.springframework.beans.PropertyValues;
-import com.shucai.springframework.beans.factory.config.BeanDefinition;
-import com.shucai.springframework.beans.factory.config.BeanReference;
 import com.shucai.springframework.beans.factory.support.DefaultListableBeanFactory;
 import com.shucai.springframework.beans.factory.xml.XmlBeanDefinitionReader;
-import com.shucai.springframework.core.io.DefaultResourceLoader;
-import com.shucai.springframework.core.io.Resource;
-import com.shucai.springframework.test.bean.UserDao;
+import com.shucai.springframework.context.support.ClassPathXmlApplicationContext;
 import com.shucai.springframework.test.bean.UserService;
-import org.junit.Before;
+import com.shucai.springframework.test.common.MyBeanFactoryPostProcessor;
+import com.shucai.springframework.test.common.MyBeanPostProcessor;
 import org.junit.Test;
-
-import java.io.IOException;
-import java.io.InputStream;
 
 /**
  *
@@ -26,61 +16,7 @@ import java.io.InputStream;
 public class ApiTest {
     
     @Test
-    public void test_BeanFactory() throws BeansException {
-        // 1.初始化 BeanFactory
-        DefaultListableBeanFactory beanFactory = new DefaultListableBeanFactory();
-        
-        // 2. UserDao 注册
-        beanFactory.registerBeanDefinition("userDao", new BeanDefinition(UserDao.class));
-        
-        // 3. UserService 设置属性[uId、userDao]
-        PropertyValues propertyValues = new PropertyValues();
-        propertyValues.addPropertyValue(new PropertyValue("uId", "10001"));
-        propertyValues.addPropertyValue(new PropertyValue("userDao", new BeanReference("userDao")));
-        
-        // 4. UserService 注入bean
-        BeanDefinition beanDefinition = new BeanDefinition(UserService.class, propertyValues);
-        beanFactory.registerBeanDefinition("userService", beanDefinition);
-        
-        // 5. UserService 获取bean
-        UserService userService = (UserService) beanFactory.getBean("userService");
-        String result = userService.queryUserInfo();
-        System.out.println("测试结果：" + result);
-    }
-    
-    private DefaultResourceLoader resourceLoader;
-    
-    @Before
-    public void init() {
-        resourceLoader = new DefaultResourceLoader();
-    }
-    
-    @Test
-    public void test_classpath() throws IOException {
-        Resource resource = resourceLoader.getResource("classpath:important.properties");
-        InputStream inputStream = resource.getInputStream();
-        String content = IoUtil.readUtf8(inputStream);
-        System.out.println(content);
-    }
-    
-    @Test
-    public void test_file() throws IOException {
-        Resource resource = resourceLoader.getResource("src/test/resources/important.properties");
-        InputStream inputStream = resource.getInputStream();
-        String content = IoUtil.readUtf8(inputStream);
-        System.out.println(content);
-    }
-    
-    @Test
-    public void test_url() throws IOException {
-        Resource resource = resourceLoader.getResource("");
-        InputStream inputStream = resource.getInputStream();
-        String content = IoUtil.readUtf8(inputStream);
-        System.out.println(content);
-    }
-    
-    @Test
-    public void test_xml() throws BeansException {
+    public void test_BeanFactoryPostProcessorAndBeanPostProcessor(){
         // 1.初始化 BeanFactory
         DefaultListableBeanFactory beanFactory = new DefaultListableBeanFactory();
         
@@ -88,8 +24,27 @@ public class ApiTest {
         XmlBeanDefinitionReader reader = new XmlBeanDefinitionReader(beanFactory);
         reader.loadBeanDefinitions("classpath:spring.xml");
         
-        // 3. 获取Bean对象调用方法
+        // 3. BeanDefinition 加载完成 & Bean实例化之前，修改 BeanDefinition 的属性值
+        MyBeanFactoryPostProcessor beanFactoryPostProcessor = new MyBeanFactoryPostProcessor();
+        beanFactoryPostProcessor.postProcessBeanFactory(beanFactory);
+        
+        // 4. Bean实例化之后，修改 Bean 属性信息
+        MyBeanPostProcessor beanPostProcessor = new MyBeanPostProcessor();
+        beanFactory.addBeanPostProcessor(beanPostProcessor);
+        
+        // 5. 获取Bean对象调用方法
         UserService userService = beanFactory.getBean("userService", UserService.class);
+        String result = userService.queryUserInfo();
+        System.out.println("测试结果：" + result);
+    }
+    
+    @Test
+    public void test_xml() {
+        // 1.初始化 BeanFactory
+        ClassPathXmlApplicationContext applicationContext = new ClassPathXmlApplicationContext("classpath:springPostProcessor.xml");
+        
+        // 2. 获取Bean对象调用方法
+        UserService userService = applicationContext.getBean("userService", UserService.class);
         String result = userService.queryUserInfo();
         System.out.println("测试结果：" + result);
     }

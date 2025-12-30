@@ -5,6 +5,7 @@ import com.shucai.springframework.beans.BeansException;
 import com.shucai.springframework.beans.PropertyValue;
 import com.shucai.springframework.beans.PropertyValues;
 import com.shucai.springframework.beans.factory.config.BeanDefinition;
+import com.shucai.springframework.beans.factory.config.BeanPostProcessor;
 import com.shucai.springframework.beans.factory.config.BeanReference;
 
 import java.lang.reflect.Constructor;
@@ -28,11 +29,50 @@ public abstract class AbstractAutowireCapableBeanFactory extends AbstractBeanFac
             // bean fill property
             applyPropertyValues(name, bean, beanDefinition);
             
+            // bean init
+            bean = initializeBean(name, bean, beanDefinition);
         } catch (Exception e) {
             throw new BeansException("Instantiation of bean failed", e);
         }
         addSingleton(name, bean);
         return bean;
+    }
+    
+    private Object initializeBean(String name, Object bean, BeanDefinition beanDefinition) {
+        Object wrappedBean = applyBeanPostProcessorsBeforeInitialization(bean, name);
+        
+        invokeInitMethods(name, wrappedBean, beanDefinition);
+        
+        wrappedBean = applyBeanPostProcessorsAfterInitialization(wrappedBean, name);
+        return wrappedBean;
+    }
+    
+    private void invokeInitMethods(String name, Object wrappedBean, BeanDefinition beanDefinition) {
+    
+    }
+    
+    private Object applyBeanPostProcessorsAfterInitialization(Object existingBean, String beanName) {
+        Object result = existingBean;
+        for (BeanPostProcessor processor : getBeanPostProcessors()) {
+            Object current = processor.postProcessBeforeInitialization(result, beanName);
+            if (current == null) {
+                return result;
+            }
+            result = current;
+        }
+        return result;
+    }
+    
+    private Object applyBeanPostProcessorsBeforeInitialization(Object existingBean, String beanName) {
+        Object result = existingBean;
+        for (BeanPostProcessor processor : getBeanPostProcessors()) {
+            Object current = processor.postProcessBeforeInitialization(result, beanName);
+            if (current == null) {
+                return result;
+            }
+            result = current;
+        }
+        return result;
     }
     
     protected void applyPropertyValues(String beanName, Object bean, BeanDefinition beanDefinition) throws BeansException {
