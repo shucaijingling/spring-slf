@@ -4,6 +4,7 @@ import com.shucai.springframework.beans.BeansException;
 import com.shucai.springframework.beans.factory.config.BeanDefinition;
 import com.shucai.springframework.beans.factory.config.BeanPostProcessor;
 import com.shucai.springframework.beans.factory.config.ConfigurableBeanFactory;
+import com.shucai.springframework.util.ClassUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,6 +15,8 @@ import java.util.List;
  *
  */
 public abstract class AbstractBeanFactory extends DefaultSingletonBeanRegistry implements ConfigurableBeanFactory {
+    
+    private ClassLoader beanClassLoader = ClassUtils.getDefaultClassLoader();
     
     private final List<BeanPostProcessor> beanPostProcessors = new ArrayList<>();
     
@@ -53,5 +56,9 @@ public abstract class AbstractBeanFactory extends DefaultSingletonBeanRegistry i
     
     public List<BeanPostProcessor> getBeanPostProcessors() {
         return beanPostProcessors;
+    }
+    
+    public ClassLoader getBeanClassLoader() {
+        return this.beanClassLoader;
     }
 }

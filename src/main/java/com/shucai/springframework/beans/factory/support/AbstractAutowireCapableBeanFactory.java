@@ -5,6 +5,10 @@ import cn.hutool.core.util.StrUtil;
 import com.shucai.springframework.beans.BeansException;
 import com.shucai.springframework.beans.PropertyValue;
 import com.shucai.springframework.beans.PropertyValues;
+import com.shucai.springframework.beans.factory.Aware;
+import com.shucai.springframework.beans.factory.BeanClassLoaderAware;
+import com.shucai.springframework.beans.factory.BeanFactoryAware;
+import com.shucai.springframework.beans.factory.BeanNameAware;
 import com.shucai.springframework.beans.factory.DisposableBean;
 import com.shucai.springframework.beans.factory.InitializingBean;
 import com.shucai.springframework.beans.factory.config.AutowireCapableBeanFactory;
@@ -52,11 +56,25 @@ public abstract class AbstractAutowireCapableBeanFactory extends AbstractBeanFac
     }
     
     private Object initializeBean(String name, Object bean, BeanDefinition beanDefinition) {
+        
+        if (bean instanceof Aware) {
+            if (bean instanceof BeanFactoryAware) {
+                ((BeanFactoryAware) bean).setBeanFactory(this);
+            }
+            if (bean instanceof BeanClassLoaderAware) {
+                ((BeanClassLoaderAware) bean).setbeanClassLoader(getBeanClassLoader());
+            }
+            if (bean instanceof BeanNameAware) {
+                ((BeanNameAware) bean).setBeanName(name);
+            }
+        }
+        
+        
         Object wrappedBean = applyBeanPostProcessorsBeforeInitialization(bean, name);
         
         try {
             invokeInitMethods(name, wrappedBean, beanDefinition);
-        }catch (Exception e) {
+        } catch (Exception e) {
             throw new BeansException("Invocation of init method of bean[" + name + "] failed", e);
         }
         
@@ -64,8 +82,8 @@ public abstract class AbstractAutowireCapableBeanFactory extends AbstractBeanFac
         return wrappedBean;
     }
     
-    private void invokeInitMethods(String beanName, Object bean, BeanDefinition beanDefinition) throws Exception{
-    
+    private void invokeInitMethods(String beanName, Object bean, BeanDefinition beanDefinition) throws Exception {
+        
         if (bean instanceof InitializingBean) {
             ((InitializingBean) bean).afterPropertiesSet();
         }
@@ -118,7 +136,7 @@ public abstract class AbstractAutowireCapableBeanFactory extends AbstractBeanFac
                 // fill field
                 BeanUtil.setFieldValue(bean, name, value);
             }
-        }catch (Exception e) {
+        } catch (Exception e) {
             throw new BeansException("Error setting property values：" + beanName);
         }
     }

@@ -22,6 +22,8 @@ public abstract class AbstractApplicationContext extends DefaultResourceLoader i
         
         ConfigurableListableBeanFactory beanFactory = getBeanFactory();
         
+        beanFactory.addBeanPostProcessor(new ApplicationContextAwareProcessor(this));
+        
         invokeBeanFactoryPostProcessors(beanFactory);
         
         registryBeanPostProcessors(beanFactory);

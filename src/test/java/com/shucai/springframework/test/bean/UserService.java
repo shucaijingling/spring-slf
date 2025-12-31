@@ -1,15 +1,23 @@
 package com.shucai.springframework.test.bean;
 
 import com.shucai.springframework.beans.BeansException;
-import com.shucai.springframework.beans.factory.DisposableBean;
-import com.shucai.springframework.beans.factory.InitializingBean;
+import com.shucai.springframework.beans.factory.ApplicationContextAware;
+import com.shucai.springframework.beans.factory.BeanClassLoaderAware;
+import com.shucai.springframework.beans.factory.BeanFactory;
+import com.shucai.springframework.beans.factory.BeanFactoryAware;
+import com.shucai.springframework.beans.factory.BeanNameAware;
+import com.shucai.springframework.context.ApplicationContext;
 
 /**
  *
  * @author 蔬菜精灵
  *
  */
-public class UserService implements InitializingBean, DisposableBean {
+public class UserService implements BeanNameAware, BeanClassLoaderAware, ApplicationContextAware, BeanFactoryAware {
+    
+    private ApplicationContext applicationContext;
+    private BeanFactory beanFactory;
+    
     private String uId;
     private String company;
     private String location;
@@ -52,12 +60,30 @@ public class UserService implements InitializingBean, DisposableBean {
     }
     
     @Override
-    public void destroy() throws Exception {
-        System.out.println("执行：UserService.destroy");
+    public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
+        this.applicationContext = applicationContext;
     }
     
     @Override
-    public void afterPropertiesSet() throws BeansException {
-        System.out.println("执行：UserService.afterPropertiesSet");
+    public void setbeanClassLoader(ClassLoader classLoader) {
+        System.out.println("ClassLoader：" + classLoader);
+    }
+    
+    @Override
+    public void setBeanFactory(BeanFactory beanFactory) {
+        this.beanFactory = beanFactory;
+    }
+    
+    @Override
+    public void setBeanName(String name) {
+        System.out.println("Bean Name is：" + name);
+    }
+    
+    public ApplicationContext getApplicationContext() {
+        return applicationContext;
+    }
+    
+    public BeanFactory getBeanFactory() {
+        return beanFactory;
     }
 }
