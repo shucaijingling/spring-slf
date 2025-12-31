@@ -1,21 +1,26 @@
 package com.shucai.springframework.beans.factory.support;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.StrUtil;
 import com.shucai.springframework.beans.BeansException;
 import com.shucai.springframework.beans.PropertyValue;
 import com.shucai.springframework.beans.PropertyValues;
+import com.shucai.springframework.beans.factory.DisposableBean;
+import com.shucai.springframework.beans.factory.InitializingBean;
+import com.shucai.springframework.beans.factory.config.AutowireCapableBeanFactory;
 import com.shucai.springframework.beans.factory.config.BeanDefinition;
 import com.shucai.springframework.beans.factory.config.BeanPostProcessor;
 import com.shucai.springframework.beans.factory.config.BeanReference;
 
 import java.lang.reflect.Constructor;
+import java.lang.reflect.Method;
 
 /**
  *
  * @author 蔬菜精灵
  *
  */
-public abstract class AbstractAutowireCapableBeanFactory extends AbstractBeanFactory {
+public abstract class AbstractAutowireCapableBeanFactory extends AbstractBeanFactory implements AutowireCapableBeanFactory {
     
     private InstantiationStrategy instantiationStrategy = new CglibSubClassingInstantiantiationStrategy();
     
@@ -34,21 +39,45 @@ public abstract class AbstractAutowireCapableBeanFactory extends AbstractBeanFac
         } catch (Exception e) {
             throw new BeansException("Instantiation of bean failed", e);
         }
+        registerDisposableBeanIfNecessary(name, bean, beanDefinition);
+        
         addSingleton(name, bean);
         return bean;
+    }
+    
+    private void registerDisposableBeanIfNecessary(String name, Object bean, BeanDefinition beanDefinition) {
+        if (bean instanceof DisposableBean || StrUtil.isNotEmpty(beanDefinition.getDestroyMethodName())) {
+            registerDisposableBean(name, new DisposableBeanAdapter(bean, name, beanDefinition.getDestroyMethodName()));
+        }
     }
     
     private Object initializeBean(String name, Object bean, BeanDefinition beanDefinition) {
         Object wrappedBean = applyBeanPostProcessorsBeforeInitialization(bean, name);
         
-        invokeInitMethods(name, wrappedBean, beanDefinition);
+        try {
+            invokeInitMethods(name, wrappedBean, beanDefinition);
+        }catch (Exception e) {
+            throw new BeansException("Invocation of init method of bean[" + name + "] failed", e);
+        }
         
         wrappedBean = applyBeanPostProcessorsAfterInitialization(wrappedBean, name);
         return wrappedBean;
     }
     
-    private void invokeInitMethods(String name, Object wrappedBean, BeanDefinition beanDefinition) {
+    private void invokeInitMethods(String beanName, Object bean, BeanDefinition beanDefinition) throws Exception{
     
+        if (bean instanceof InitializingBean) {
+            ((InitializingBean) bean).afterPropertiesSet();
+        }
+        
+        String initMethodName = beanDefinition.getInitMethodName();
+        if (StrUtil.isNotEmpty(initMethodName) && !(bean instanceof InitializingBean)) {
+            Method initMethod = beanDefinition.getBeanClass().getMethod(initMethodName);
+            if (null == initMethod) {
+                throw new BeansException("Couldn't find an init method named '" + initMethodName + "' on bean with name '" + beanName + "'");
+            }
+            initMethod.invoke(bean);
+        }
     }
     
     private Object applyBeanPostProcessorsAfterInitialization(Object existingBean, String beanName) {

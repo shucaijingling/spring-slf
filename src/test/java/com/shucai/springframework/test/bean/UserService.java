@@ -1,11 +1,15 @@
 package com.shucai.springframework.test.bean;
 
+import com.shucai.springframework.beans.BeansException;
+import com.shucai.springframework.beans.factory.DisposableBean;
+import com.shucai.springframework.beans.factory.InitializingBean;
+
 /**
  *
  * @author 蔬菜精灵
  *
  */
-public class UserService {
+public class UserService implements InitializingBean, DisposableBean {
     private String uId;
     private String company;
     private String location;
@@ -45,5 +49,15 @@ public class UserService {
     
     public void setUserDao(UserDao userDao) {
         this.userDao = userDao;
+    }
+    
+    @Override
+    public void destroy() throws Exception {
+        System.out.println("执行：UserService.destroy");
+    }
+    
+    @Override
+    public void afterPropertiesSet() throws BeansException {
+        System.out.println("执行：UserService.afterPropertiesSet");
     }
 }
