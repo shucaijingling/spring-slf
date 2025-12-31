@@ -1,7 +1,7 @@
 package com.shucai.springframework.context.support;
 
 import com.shucai.springframework.beans.BeansException;
-import com.shucai.springframework.beans.factory.ApplicationContextAware;
+import com.shucai.springframework.context.ApplicationContextAware;
 import com.shucai.springframework.beans.factory.config.BeanPostProcessor;
 import com.shucai.springframework.context.ApplicationContext;
 

@@ -1,6 +1,7 @@
 package com.shucai.springframework.beans.factory.support;
 
 import com.shucai.springframework.beans.BeansException;
+import com.shucai.springframework.beans.factory.FactoryBean;
 import com.shucai.springframework.beans.factory.config.BeanDefinition;
 import com.shucai.springframework.beans.factory.config.BeanPostProcessor;
 import com.shucai.springframework.beans.factory.config.ConfigurableBeanFactory;
@@ -14,7 +15,7 @@ import java.util.List;
  * @author 蔬菜精灵
  *
  */
-public abstract class AbstractBeanFactory extends DefaultSingletonBeanRegistry implements ConfigurableBeanFactory {
+public abstract class AbstractBeanFactory extends FactoryBeanRegistrySupport implements ConfigurableBeanFactory {
     
     private ClassLoader beanClassLoader = ClassUtils.getDefaultClassLoader();
     
@@ -36,12 +37,25 @@ public abstract class AbstractBeanFactory extends DefaultSingletonBeanRegistry i
     }
     
     private <T> T doGetBean(String name, Object[] args) throws BeansException {
-        Object bean = getSingleton(name);
-        if (bean != null) {
-            return (T) bean;
+        Object sharedInstance = getSingleton(name);
+        if (sharedInstance != null) {
+            return (T) getObjectForBeanInstance(sharedInstance, name);
         }
         BeanDefinition beanDefinition = getBeanDefinition(name);
-        return (T) createBean(name, beanDefinition, args);
+        Object bean = createBean(name, beanDefinition, args);
+        return (T) getObjectForBeanInstance(bean, name);
+    }
+    
+    private Object getObjectForBeanInstance(Object bean, String name) {
+        if (!(bean instanceof FactoryBean)) {
+            return bean;
+        }
+        Object object = getCachedObjectForFactoryBean(name);
+        if (object == null) {
+            FactoryBean<?> factoryBean = (FactoryBean<?>) bean;
+            object = getObjectFromFactoryBean(factoryBean, name);
+        }
+        return object;
     }
     
     protected abstract Object createBean(String name, BeanDefinition beanDefinition, Object[] args) throws BeansException;

@@ -1,7 +1,7 @@
-package com.shucai.springframework.beans.factory;
+package com.shucai.springframework.context;
 
 import com.shucai.springframework.beans.BeansException;
-import com.shucai.springframework.context.ApplicationContext;
+import com.shucai.springframework.beans.factory.Aware;
 
 /**
  *
